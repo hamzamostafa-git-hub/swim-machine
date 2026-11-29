@@ -58,7 +58,7 @@ def draw_joint_labels(frame: np.ndarray, image_lms: np.ndarray, angles: dict[str
     scale = max(0.4, w / 1600)
     for j in JOINT_ANGLES:
         i = IDX[j.b]
-        if image_lms[i, 3] < min_visibility:
+        if image_lms[i, 3] < min_visibility or math.isnan(angles[j.name]):
             continue
         x, y = int(image_lms[i, 0] * w), int(image_lms[i, 1] * h)
         _text(frame, f"{_fmt(angles[j.name]).strip()}", (x + 8, y - 8), scale, _color(i))

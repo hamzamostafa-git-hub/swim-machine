@@ -24,17 +24,31 @@ PowerShell window and press **Ctrl+C**.
 In the app:
 
 1. Fill in the swimmer's profile on the left (stored on this computer; not used in the checks yet).
-2. Pick **Freestyle - sprint** or **Freestyle - distance**.
+2. Pick **Freestyle - sprint** or **Freestyle - distance**, and the tracking accuracy.
 3. Upload a **side-view** video (on a bench, or underwater from the side) and press **Analyse**.
 
-You get the video with the skeleton, the current phase and each stroke's
-feedback drawn on it, a summary, stroke-by-stroke feedback and a table of
-measurements. Only the coach's **approved** rules are judged (✅/❌). Rules whose
-numbers are still proposed are shown as information (ℹ️). Rules that can't be
-seen from the side are listed under "Not checked".
+You get a lab-style session with tabs:
 
-"Tracking" in the sidebar trades speed for accuracy. "Balanced" is a good
-default on a laptop; "Most accurate" gives the best angles but is slower.
+- **Overview**: technique score, stroke rate, cycle time, consistency, tracking
+  confidence, coach-style feedback, phase split and key positions
+- **Video**: smoothed skeleton, angles, phase and each stroke's checks drawn on the video
+- **Timing**: phase timeline with joint angles, and phase durations per stroke
+- **Angles**: elbow and upper-arm angle through the stroke (all strokes overlaid) against the targets, and each check stroke by stroke
+- **Hand path**: the hand's path seen from the side, coloured by phase
+- **Strokes**: every check per stroke, and a measurements table (CSV download)
+- **Left vs right** and **History** (progress across sessions)
+
+**⬇ PDF lab report** downloads a 4–5 page report with all of the above.
+
+Only the coach's **approved** rules are judged (✅/❌) and count towards the
+score. Rules whose numbers are still proposed are shown as information (ℹ️).
+Strokes where the tracker couldn't see the arm well are shown but not judged
+(⚠️). Rules that can't be seen from the side are listed under "Not checked".
+
+**Accuracy:** the app tracks with the most accurate (heavy) model by default,
+drops points the tracker isn't sure of, fills short gaps, and smooths the
+motion using the frames before and after. On a laptop without a graphics card
+this takes roughly 3–10 seconds per second of video.
 
 The first time the app starts, Streamlit may ask for an email address in
 PowerShell. Just press Enter to skip it.
@@ -291,7 +305,7 @@ coach approves it.
 ```
 track.py                   step 1: tracking (command-line entry point)
 analyze.py                 step 2: stroke phases (+ feedback) from track.py's CSV
-app.py                     the web app (Streamlit): profile, upload, results
+app.py                     the lab web app (Streamlit)
 stroke_mirror/
   pose.py                  MediaPipe pose tracking + automatic model download
   angles.py                angle maths (add new angles to JOINT_ANGLES here)
@@ -301,6 +315,10 @@ stroke_mirror/
   tracker.py               main loop: read -> track -> measure -> draw -> save
   phases.py                stroke phase detection (entry/glide, pull, finish, recovery)
   feedback.py              compares strokes with technique_models/ (approved rules only)
+  smoothing.py             confidence filter, gap filling and smoothing of tracked points
+  session.py               one full analysis: both arms, metrics, score, coach feedback
+  charts.py                lab charts (matplotlib)
+  report.py                PDF lab report (reportlab)
   render.py                draws phases and feedback on the video
 tests/                     unit tests
 technique_models/          DRAFT sprint/distance freestyle models (not used by code yet)

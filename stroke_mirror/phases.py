@@ -49,6 +49,11 @@ def _interp_nan(x: np.ndarray) -> np.ndarray:
     return x
 
 
+def _nanmin(x: np.ndarray) -> float:
+    x = x[~np.isnan(x)]
+    return float(x.min()) if len(x) else math.nan
+
+
 def _smooth(x: np.ndarray, k: int) -> np.ndarray:
     if k <= 1:
         return x
@@ -265,8 +270,8 @@ def detect(arm: ArmSignals, min_visibility: float = 0.5):
                 * np.nanmedian(arm.torso_m) * 100),
             # Closest the hand gets to the thigh's centre line (hip-knee) around the finish.
             # This is NOT the skin gap: the line runs through the middle of the thigh.
-            finish_hand_thigh_line_cm=float(np.nanmin(
-                arm.hand_thigh_m[max(0, tr - SMOOTH_FRAMES): tr + SMOOTH_FRAMES + 1]) * 100),
+            finish_hand_thigh_line_cm=_nanmin(
+                arm.hand_thigh_m[max(0, tr - SMOOTH_FRAMES): tr + SMOOTH_FRAMES + 1]) * 100,
             recovery_elbow_above_wrist_pct=above_pct,
             finish_t_end=fin_end,
             end_t=float(t[e_next]),

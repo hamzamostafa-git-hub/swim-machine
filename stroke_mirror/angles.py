@@ -51,6 +51,8 @@ def angle_between(a: np.ndarray, b: np.ndarray, c: np.ndarray) -> float:
     """Angle ABC in degrees (0..180). Returns NaN if a segment has zero length."""
     v1 = np.asarray(a, dtype=float) - np.asarray(b, dtype=float)
     v2 = np.asarray(c, dtype=float) - np.asarray(b, dtype=float)
+    if np.isnan(v1).any() or np.isnan(v2).any():
+        return math.nan
     n1, n2 = np.linalg.norm(v1), np.linalg.norm(v2)
     if n1 == 0 or n2 == 0:
         return math.nan
@@ -69,7 +71,8 @@ def rotation_about_spine(left: np.ndarray, right: np.ndarray, spine: np.ndarray)
     """
     axis = np.asarray(spine, dtype=float)
     n = np.linalg.norm(axis)
-    if n == 0:
+    if n == 0 or np.isnan(n) or np.isnan(np.asarray(left, dtype=float)).any() \
+            or np.isnan(np.asarray(right, dtype=float)).any():
         return math.nan
     axis = axis / n
 

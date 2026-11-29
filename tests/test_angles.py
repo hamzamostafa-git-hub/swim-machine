@@ -17,6 +17,9 @@ class AngleTests(unittest.TestCase):
     def test_zero_length_is_nan(self):
         self.assertTrue(math.isnan(angle_between([0, 0, 0], [0, 0, 0], [1, 0, 0])))
 
+    def test_nan_input_is_nan(self):
+        self.assertTrue(math.isnan(angle_between([float("nan"), 0, 0], [0, 0, 0], [1, 0, 0])))
+
     def test_rotation_square_to_camera(self):
         # upright body (spine along -y in image coords), shoulders level across x
         self.assertAlmostEqual(rotation_about_spine([-1, 0, 0], [1, 0, 0], [0, -1, 0]), 0.0)

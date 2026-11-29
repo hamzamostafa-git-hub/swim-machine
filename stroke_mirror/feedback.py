@@ -77,7 +77,7 @@ NOT_MEASURABLE = [
 class CheckResult:
     key: str
     label: str
-    status: str          # "pass" | "fail" | "info"
+    status: str          # "pass" | "fail" | "info" | "skipped" (low tracking confidence)
     approved: bool
     value_text: str
     target_text: str
@@ -176,7 +176,7 @@ def summarise(results: list[list[CheckResult]]) -> Summary:
     judged = passed = 0
     for stroke in results:
         for r in stroke:
-            if not r.approved:
+            if not r.approved or r.status not in ("pass", "fail"):
                 continue
             judged += 1
             passed += r.status == "pass"
@@ -184,3 +184,14 @@ def summarise(results: list[list[CheckResult]]) -> Summary:
             p[0] += r.status == "pass"
             p[1] += 1
     return Summary(len(results), judged, passed, {k: tuple(v) for k, v in per.items()})
+
+
+def mark_low_confidence(results: list[CheckResult], confidence: float) -> list[CheckResult]:
+    """Turn judged results into 'skipped' for a stroke the tracker wasn't sure about."""
+    out = []
+    for r in results:
+        if r.status in ("pass", "fail"):
+            r = CheckResult(r.key, r.label, "skipped", r.approved, r.value_text, r.target_text,
+                            f"{r.message.split(' (target')[0]} (not judged: tracking confidence {confidence:.0%})")
+        out.append(r)
+    return out
