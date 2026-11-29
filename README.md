@@ -191,6 +191,37 @@ use `--no-preview`, `--max-width 640`, and keep `--model lite`.
 
 ---
 
+## Stroke phases (side view)
+
+After `track.py` has run on a video, find the stroke phases of the arm nearest
+the camera:
+
+```powershell
+.venv\Scripts\python.exe analyze.py --video my_clip.mp4
+```
+
+It prints one line per complete stroke and saves to `output`:
+
+- `<name>_phases.csv`: the phase in every frame
+- `<name>_cycles.csv`: one row per stroke
+- `<name>_phases.mp4`: the video with the current phase and a coloured timeline
+
+Phases (from the coach's approved definitions): **entry/glide** (hand at its
+most-forward point), **pull** (hand moving back), **finish** (hand at its
+rearmost point beside the body), **recovery** (hand moving forward again).
+
+Per stroke it measures: glide, pull and recovery time; elbow angle at mid-pull;
+how far past hip level the hand finishes (cm, along the body); and how much of
+the recovery the elbow is above the wrist. Nothing is scored yet.
+
+Works on a **side view** (lying on a bench, or underwater from the side). For
+the most accurate angles, run `track.py` with `--model heavy --no-preview`
+first. It's slower, but it doesn't matter for a recorded video.
+
+The far arm is mostly hidden behind the body in a side view, so it isn't analysed.
+Sideways movements (entry width, crossover) can't be seen from the side and need
+a front or underwater-from-below view.
+
 ## The CSV columns
 
 | Column | Meaning |
@@ -218,7 +249,8 @@ coach approves it.
 ## Code layout
 
 ```
-track.py                   command-line entry point
+track.py                   step 1: tracking (command-line entry point)
+analyze.py                 step 2: stroke phases from track.py's CSV
 stroke_mirror/
   pose.py                  MediaPipe pose tracking + automatic model download
   angles.py                angle maths (add new angles to JOINT_ANGLES here)
@@ -226,7 +258,8 @@ stroke_mirror/
   overlay.py               drawing on frames
   recording.py             CSV output
   tracker.py               main loop: read -> track -> measure -> draw -> save
-tests/                     unit tests for the angle maths
+  phases.py                stroke phase detection (entry/glide, pull, finish, recovery)
+tests/                     unit tests
 technique_models/          DRAFT sprint/distance freestyle models (not used by code yet)
 ```
 
