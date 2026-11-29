@@ -1,3 +1,6 @@
 mediapipe==1.2.3
 opencv-python==5.1.0.95
 numpy>=2.0
+pyyaml>=6.0
+streamlit>=1.40
+imageio-ffmpeg>=0.5

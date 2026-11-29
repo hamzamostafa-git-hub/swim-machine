@@ -65,6 +65,7 @@ class ArmSignals:
     down: np.ndarray           # wrist distance below the body line (+ = toward floor)
     elbow_down: np.ndarray     # elbow distance below the body line
     elbow_deg: np.ndarray
+    shoulder_deg: np.ndarray   # hip-shoulder-elbow angle (0 = upper arm along the body)
     torso_m: np.ndarray        # mid-hip -> mid-shoulder length, metres (3D)
     hand_thigh_m: np.ndarray   # 3D distance from the hand to the thigh's centre line, metres
     visibility: np.ndarray
@@ -106,6 +107,7 @@ def load_arm(csv_path: Path, side: str) -> ArmSignals:
         side=side, t=t,
         forward=fwd, down=down, elbow_down=elbow_down,
         elbow_deg=_col(rows, f"{side}_elbow_deg"),
+        shoulder_deg=_col(rows, f"{side}_shoulder_deg"),
         torso_m=torso_m,
         hand_thigh_m=hand_thigh,
         visibility=_col(rows, f"{side}_wrist_vis"),
@@ -165,6 +167,12 @@ class Cycle:
     finish_past_hip_cm: float
     finish_hand_thigh_line_cm: float
     recovery_elbow_above_wrist_pct: float
+    finish_t_end: float = math.nan            # last frame of the finish block (for overlays)
+    end_t: float = math.nan                   # next entry
+    finish_elbow_deg: float = math.nan        # at the rearmost point
+    finish_shoulder_deg: float = math.nan     # at the rearmost point
+    mid_recovery_elbow_deg: float = math.nan
+    mid_recovery_elbow_above_wrist: bool | None = None
     extra: dict = field(default_factory=dict)
 
 
@@ -232,8 +240,13 @@ def detect(arm: ArmSignals, min_visibility: float = 0.5):
         if len(rec_idx):
             above = arm.elbow_down[rec_idx] < arm.down[rec_idx]  # elbow further from floor
             above_pct = 100.0 * float(np.mean(above))
+            mid_rec = int(rec_idx[len(rec_idx) // 2])
+            mid_rec_elbow = float(arm.elbow_deg[mid_rec])
+            mid_rec_above = bool(above[len(rec_idx) // 2])
         else:
-            above_pct = math.nan
+            above_pct, mid_rec_elbow, mid_rec_above = math.nan, math.nan, None
+        fin_idx = np.flatnonzero(block == "finish") + e
+        fin_end = float(t[fin_idx[-1]]) if len(fin_idx) else float(t[tr])
         cycles.append(Cycle(
             side=arm.side,
             entry_t=float(t[e]),
@@ -255,6 +268,12 @@ def detect(arm: ArmSignals, min_visibility: float = 0.5):
             finish_hand_thigh_line_cm=float(np.nanmin(
                 arm.hand_thigh_m[max(0, tr - SMOOTH_FRAMES): tr + SMOOTH_FRAMES + 1]) * 100),
             recovery_elbow_above_wrist_pct=above_pct,
+            finish_t_end=fin_end,
+            end_t=float(t[e_next]),
+            finish_elbow_deg=float(arm.elbow_deg[tr]),
+            finish_shoulder_deg=float(arm.shoulder_deg[tr]),
+            mid_recovery_elbow_deg=mid_rec_elbow,
+            mid_recovery_elbow_above_wrist=mid_rec_above,
         ))
     return labels, cycles
 
@@ -269,7 +288,8 @@ def write_outputs(out_dir: Path, stem: str, arm: ArmSignals, labels, cycles) -> 
             w.writerow([i, f"{t:.3f}", lab])
     cols = ["side", "entry_t", "glide_s", "pull_s", "finish_t", "finish_hold_s",
             "recovery_s", "cycle_s", "mid_pull_elbow_deg", "finish_past_hip_cm", "finish_hand_thigh_line_cm",
-            "recovery_elbow_above_wrist_pct"]
+            "recovery_elbow_above_wrist_pct", "finish_elbow_deg", "finish_shoulder_deg",
+            "mid_recovery_elbow_deg", "mid_recovery_elbow_above_wrist"]
     with open(cycles_path, "w", newline="", encoding="utf-8") as fh:
         w = csv.writer(fh)
         w.writerow(cols)

@@ -8,6 +8,37 @@ video, draws a skeleton on it, and measures joint angles in every frame. It does
 **not** say whether anything is right or wrong yet. Technique models will be
 added later, with the swimming knowledge coming from the coach.
 
+## The app (start here)
+
+Once setup is done (below), start the app with one command from the
+`swim-machine` folder:
+
+```powershell
+.venv\Scripts\python.exe -m streamlit run app.py
+```
+
+Your browser opens at http://localhost:8501. Everything runs on your own
+computer; the video isn't uploaded anywhere. To stop the app, click the
+PowerShell window and press **Ctrl+C**.
+
+In the app:
+
+1. Fill in the swimmer's profile on the left (stored on this computer; not used in the checks yet).
+2. Pick **Freestyle - sprint** or **Freestyle - distance**.
+3. Upload a **side-view** video (on a bench, or underwater from the side) and press **Analyse**.
+
+You get the video with the skeleton, the current phase and each stroke's
+feedback drawn on it, a summary, stroke-by-stroke feedback and a table of
+measurements. Only the coach's **approved** rules are judged (✅/❌). Rules whose
+numbers are still proposed are shown as information (ℹ️). Rules that can't be
+seen from the side are listed under "Not checked".
+
+"Tracking" in the sidebar trades speed for accuracy. "Balanced" is a good
+default on a laptop; "Most accurate" gives the best angles but is slower.
+
+The first time the app starts, Streamlit may ask for an email address in
+PowerShell. Just press Enter to skip it.
+
 ## What it does
 
 Give it a video file (or use your webcam) and it:
@@ -97,7 +128,10 @@ py -3.12 -m venv .venv
 .venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
-This downloads MediaPipe and OpenCV and takes a few minutes.
+This downloads MediaPipe, OpenCV, Streamlit and a few helpers, and takes a few minutes.
+
+**Updating later:** after `git pull`, run the `pip install -r requirements.txt`
+line again in case new packages were added.
 
 > Already have a venv in `C:\Users\Hamza\stroke-mirror` with mediapipe and opencv
 > installed? You can use that one instead: replace `.venv\Scripts\python.exe` in
@@ -198,7 +232,11 @@ the camera:
 
 ```powershell
 .venv\Scripts\python.exe analyze.py --video my_clip.mp4
+.venv\Scripts\python.exe analyze.py --video my_clip.mp4 --style distance
 ```
+
+With `--style sprint` or `--style distance` it also prints feedback for each
+stroke (the same checks the app does).
 
 It prints one line per complete stroke and saves to `output`:
 
@@ -252,7 +290,8 @@ coach approves it.
 
 ```
 track.py                   step 1: tracking (command-line entry point)
-analyze.py                 step 2: stroke phases from track.py's CSV
+analyze.py                 step 2: stroke phases (+ feedback) from track.py's CSV
+app.py                     the web app (Streamlit): profile, upload, results
 stroke_mirror/
   pose.py                  MediaPipe pose tracking + automatic model download
   angles.py                angle maths (add new angles to JOINT_ANGLES here)
@@ -261,6 +300,8 @@ stroke_mirror/
   recording.py             CSV output
   tracker.py               main loop: read -> track -> measure -> draw -> save
   phases.py                stroke phase detection (entry/glide, pull, finish, recovery)
+  feedback.py              compares strokes with technique_models/ (approved rules only)
+  render.py                draws phases and feedback on the video
 tests/                     unit tests
 technique_models/          DRAFT sprint/distance freestyle models (not used by code yet)
 ```

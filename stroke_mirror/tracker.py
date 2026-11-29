@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import time
 from dataclasses import dataclass
+from typing import Callable
 from pathlib import Path
 
 import cv2
@@ -32,6 +33,8 @@ class RunOptions:
     rotate: int = 0
     preview: bool = True
     save_video: bool = True
+    progress: Callable[[int, int], None] | None = None   # called with (frames done, total or 0)
+    stem: str | None = None      # output file name prefix (default: video name)
 
 
 def _resize(frame, max_width: int):
@@ -54,7 +57,7 @@ def run(opts: RunOptions) -> tuple[Path | None, Path]:
         fps = 30.0
     total = int(cap.get(cv2.CAP_PROP_FRAME_COUNT)) if not is_webcam else 0
 
-    stem = time.strftime("webcam_%Y%m%d_%H%M%S") if is_webcam else Path(opts.source).stem
+    stem = opts.stem or (time.strftime("webcam_%Y%m%d_%H%M%S") if is_webcam else Path(opts.source).stem)
     opts.out_dir.mkdir(parents=True, exist_ok=True)
     video_path = opts.out_dir / f"{stem}_annotated.mp4"
     csv_path = opts.out_dir / f"{stem}_data.csv"
@@ -102,6 +105,8 @@ def run(opts: RunOptions) -> tuple[Path | None, Path]:
                         break
 
                 frame_idx += 1
+                if opts.progress is not None:
+                    opts.progress(frame_idx, total)
                 if not opts.preview and frame_idx % 30 == 0:
                     elapsed = time.perf_counter() - t_start
                     progress = f"{frame_idx}/{total}" if total else str(frame_idx)
