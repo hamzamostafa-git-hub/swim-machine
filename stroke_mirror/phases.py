@@ -66,6 +66,7 @@ class ArmSignals:
     elbow_down: np.ndarray     # elbow distance below the body line
     elbow_deg: np.ndarray
     torso_m: np.ndarray        # mid-hip -> mid-shoulder length, metres (3D)
+    hand_thigh_m: np.ndarray   # 3D distance from the hand to the thigh's centre line, metres
     visibility: np.ndarray
 
 
@@ -97,14 +98,25 @@ def load_arm(csv_path: Path, side: str) -> ArmSignals:
     w_sh = (wpt("left_shoulder") + wpt("right_shoulder")) / 2
     w_hp = (wpt("left_hip") + wpt("right_hip")) / 2
     torso_m = np.linalg.norm(w_sh - w_hp, axis=1)
+    hand_thigh = np.min(
+        [_dist_to_segment(wpt(f"{side}_{p}"), wpt(f"{side}_hip"), wpt(f"{side}_knee"))
+         for p in ("wrist", "pinky", "index", "thumb")], axis=0)
 
     return ArmSignals(
         side=side, t=t,
         forward=fwd, down=down, elbow_down=elbow_down,
         elbow_deg=_col(rows, f"{side}_elbow_deg"),
         torso_m=torso_m,
+        hand_thigh_m=hand_thigh,
         visibility=_col(rows, f"{side}_wrist_vis"),
     )
+
+
+def _dist_to_segment(p: np.ndarray, a: np.ndarray, b: np.ndarray) -> np.ndarray:
+    """Per-row distance from points p to segments a-b (all (N, 3))."""
+    ab = b - a
+    t = np.clip(((p - a) * ab).sum(1) / np.maximum((ab * ab).sum(1), 1e-12), 0.0, 1.0)
+    return np.linalg.norm(p - (a + t[:, None] * ab), axis=1)
 
 
 def pick_near_side(csv_path: Path) -> str:
@@ -151,6 +163,7 @@ class Cycle:
     cycle_s: float
     mid_pull_elbow_deg: float
     finish_past_hip_cm: float
+    finish_hand_thigh_line_cm: float
     recovery_elbow_above_wrist_pct: float
     extra: dict = field(default_factory=dict)
 
@@ -237,6 +250,10 @@ def detect(arm: ArmSignals, min_visibility: float = 0.5):
             finish_past_hip_cm=float(
                 (-1.0 - raw[max(0, tr - SMOOTH_FRAMES // 2): tr + SMOOTH_FRAMES // 2 + 1].min())
                 * np.nanmedian(arm.torso_m) * 100),
+            # Closest the hand gets to the thigh's centre line (hip-knee) around the finish.
+            # This is NOT the skin gap: the line runs through the middle of the thigh.
+            finish_hand_thigh_line_cm=float(np.nanmin(
+                arm.hand_thigh_m[max(0, tr - SMOOTH_FRAMES): tr + SMOOTH_FRAMES + 1]) * 100),
             recovery_elbow_above_wrist_pct=above_pct,
         ))
     return labels, cycles
@@ -251,7 +268,7 @@ def write_outputs(out_dir: Path, stem: str, arm: ArmSignals, labels, cycles) -> 
         for i, (t, lab) in enumerate(zip(arm.t, labels)):
             w.writerow([i, f"{t:.3f}", lab])
     cols = ["side", "entry_t", "glide_s", "pull_s", "finish_t", "finish_hold_s",
-            "recovery_s", "cycle_s", "mid_pull_elbow_deg", "finish_past_hip_cm",
+            "recovery_s", "cycle_s", "mid_pull_elbow_deg", "finish_past_hip_cm", "finish_hand_thigh_line_cm",
             "recovery_elbow_above_wrist_pct"]
     with open(cycles_path, "w", newline="", encoding="utf-8") as fh:
         w = csv.writer(fh)

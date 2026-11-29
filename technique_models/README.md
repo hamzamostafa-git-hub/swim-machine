@@ -39,7 +39,7 @@ crosses the body's centre line).
 | Rule | Sprint | Distance |
 |---|---|---|
 | Elbow angle at mid-pull (180° = straight) | | 110° to 140° |
-| Finish: wrist to hip | at most 5 cm | at most 5 cm |
+| Finish: gap between the hand and the thigh | at most 5 cm | at most 5 cm |
 | Recovery | | elbow above the hand, pointing to the sky |
 | Entry: wrist sideways from shoulder | at most 10 cm (may change) | at most 10 cm (may change) |
 | Crossover | wrist must not pass the centre line (3 cm allowed for tracking noise) | same |
@@ -73,6 +73,9 @@ warning*, not a hard rule. It's the coaching cue against arm dropping.
 - Whether the legs are free to kick on the bench; if not, filming underwater instead.
 
 ## Not measurable yet
+
+- **Hand-to-thigh gap at the finish:** from the side this gap is depth, which
+  the tracker can only guess. It needs a front view or an underwater view from below.
 
 - **Hand open, fingers together:** the body tracker sees only three points on
   each hand. This needs a separate hand tracker and a clear view of the hand.

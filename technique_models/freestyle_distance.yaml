@@ -49,7 +49,11 @@ finish:
     arm parallel to the body; then recovery starts
   elbow_angle_deg: {min: 160, status: PROPOSED}
   shoulder_angle_deg:   {max: 20, status: PROPOSED}   # 0 = upper arm along the body
-  wrist_to_hip_distance_m: {max: 0.05, status: coach}   # coach: "hand within 5 cm"
+  hand_to_thigh_gap_m: {max: 0.05, status: coach}   # coach: gap between the hand and the thigh
+  hand_to_thigh_gap_measure: >
+    needs a front view or an underwater view from below: from the side the gap
+    is depth, which the tracker only guesses. analyze.py reports the distance
+    from the hand to the thigh's centre line (hip-knee), which is NOT the skin gap.
 
 hand_shape:
   rule: hand open, fingers together                     # status: coach

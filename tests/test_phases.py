@@ -13,7 +13,8 @@ def fake_arm(fps=30, seconds=8, period=1.5, hold=0.0):
     n = len(t)
     return ArmSignals(
         side="right", t=t, forward=fwd, down=np.zeros(n), elbow_down=-np.ones(n) * 0.1,
-        elbow_deg=np.full(n, 150.0), torso_m=np.full(n, 0.5), visibility=np.ones(n),
+        elbow_deg=np.full(n, 150.0), torso_m=np.full(n, 0.5), hand_thigh_m=np.full(n, 0.1),
+        visibility=np.ones(n),
     )
 
 

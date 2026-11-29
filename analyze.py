@@ -98,11 +98,12 @@ def main(argv=None) -> int:
     print(f"Complete strokes found: {len(cycles)}")
     if cycles:
         print(f"{'#':>2} {'entry s':>8} {'glide s':>8} {'pull s':>7} {'recov s':>8} {'cycle s':>8} "
-              f"{'mid-pull elbow':>15} {'finish past hip':>16} {'recov elbow>wrist':>18}")
+              f"{'mid-pull elbow':>15} {'finish past hip':>16} {'hand-thigh line':>16} {'recov elbow>wrist':>18}")
         for k, c in enumerate(cycles, 1):
             print(f"{k:>2} {c.entry_t:>8.2f} {c.glide_s:>8.2f} {c.pull_s:>7.2f} {c.recovery_s:>8.2f} "
                   f"{c.cycle_s:>8.2f} {_f(c.mid_pull_elbow_deg, ' deg'):>15} "
-                  f"{_f(c.finish_past_hip_cm, ' cm'):>16} {_f(c.recovery_elbow_above_wrist_pct, ' %'):>18}")
+                  f"{_f(c.finish_past_hip_cm, ' cm'):>16} {_f(c.finish_hand_thigh_line_cm, ' cm'):>16} "
+                  f"{_f(c.recovery_elbow_above_wrist_pct, ' %'):>18}")
     print(f"Phases per frame: {phases_csv}")
     print(f"Strokes: {cycles_csv}")
 

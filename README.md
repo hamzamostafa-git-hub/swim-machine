@@ -211,7 +211,9 @@ most-forward point), **pull** (hand moving back), **finish** (hand at its
 rearmost point beside the body), **recovery** (hand moving forward again).
 
 Per stroke it measures: glide, pull and recovery time; elbow angle at mid-pull;
-how far past hip level the hand finishes (cm, along the body); and how much of
+how far past hip level the hand finishes (cm, along the body); the closest the
+hand gets to the thigh's centre line (a rough guide only: from the side the real
+hand-to-thigh gap is depth, which the tracker can't measure well); and how much of
 the recovery the elbow is above the wrist. Nothing is scored yet.
 
 Works on a **side view** (lying on a bench, or underwater from the side). For
