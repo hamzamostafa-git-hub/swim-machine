@@ -1,0 +1,233 @@
+# Stroke Mirror (swim-machine)
+
+An app that films a swimmer, tracks their body, and (later) compares their
+technique to reference models.
+
+**This is step 1: tracking and measuring only.** The program finds the body in a
+video, draws a skeleton on it, and measures joint angles in every frame. It does
+**not** say whether anything is right or wrong yet. Technique models will be
+added later, with the swimming knowledge coming from the coach.
+
+## What it does
+
+Give it a video file (or use your webcam) and it:
+
+1. Finds 33 body points per frame with Google's MediaPipe pose model.
+2. Draws the skeleton (left side blue, right side orange).
+3. Measures these angles in degrees, for both sides:
+   - **elbow**: shoulder, elbow, wrist
+   - **shoulder**: hip, shoulder, elbow (how far the upper arm is from the side of the body)
+   - **hip**: shoulder, hip, knee
+   - **knee**: hip, knee, ankle
+   - **shoulder rotation** and **hip rotation**: an *estimate* of how much the
+     shoulder line / hip line is turned around the spine. 0 means square to the
+     camera. This uses the model's depth guess, which is the least reliable
+     part, so treat it as rough.
+4. Shows a live preview, and saves to the `output` folder:
+   - `<name>_annotated.mp4`: the video with skeleton and angles drawn on it
+   - `<name>_data.csv`: one row per frame with every angle and every body point
+     (opens in Excel)
+
+All angles are computed in 3D, so they don't change much when the swimmer is
+closer to or further from the camera.
+
+---
+
+## Setup on Windows (step by step)
+
+You only do this once. Open **PowerShell** (press Start, type `powershell`, press Enter)
+and run the commands one at a time.
+
+### 1. Check Python
+
+```powershell
+py -3.12 --version
+```
+
+It should print `Python 3.12.x`. If it says it can't find it, install Python 3.12
+from https://www.python.org/downloads/ (tick "Add python.exe to PATH" in the installer).
+
+### 2. Get the code
+
+**Option A: with Git (recommended, makes updating easy)**
+
+Check whether Git is installed:
+
+```powershell
+git --version
+```
+
+If that fails, install it, then close and reopen PowerShell:
+
+```powershell
+winget install --id Git.Git -e
+```
+
+Then download the project into your user folder:
+
+```powershell
+cd $HOME
+git clone https://github.com/hamzamostafa-git-hub/swim-machine.git
+cd swim-machine
+```
+
+The repository is private, so the first time Git will open a GitHub sign-in window.
+Sign in with your GitHub account.
+
+Later, to get new versions of the code, run `git pull` inside the `swim-machine` folder.
+
+**Option B: download a ZIP (no Git needed)**
+
+1. Open https://github.com/hamzamostafa-git-hub/swim-machine in your browser (signed in).
+2. Click the green **Code** button, then **Download ZIP**.
+3. Right-click the ZIP in Downloads, choose **Extract All**, and extract it to `C:\Users\<you>\`.
+4. In PowerShell, go into the extracted folder (the name may end in `-main`):
+
+```powershell
+cd $HOME\swim-machine-main
+```
+
+### 3. Create a virtual environment and install the packages
+
+A virtual environment ("venv") is a private Python just for this project.
+
+```powershell
+py -3.12 -m venv .venv
+.venv\Scripts\python.exe -m pip install --upgrade pip
+.venv\Scripts\python.exe -m pip install -r requirements.txt
+```
+
+This downloads MediaPipe and OpenCV and takes a few minutes.
+
+> Already have a venv in `C:\Users\Hamza\stroke-mirror` with mediapipe and opencv
+> installed? You can use that one instead: replace `.venv\Scripts\python.exe` in
+> the commands below with `C:\Users\Hamza\stroke-mirror\.venv\Scripts\python.exe`
+> (or whatever the venv folder is called there). Creating a fresh one is simpler.
+
+**Optional: activate the venv** so you can type `python` instead of
+`.venv\Scripts\python.exe`:
+
+```powershell
+.venv\Scripts\Activate.ps1
+```
+
+If PowerShell says "running scripts is disabled", run this once and try again:
+
+```powershell
+Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
+```
+
+When activated, your prompt starts with `(.venv)`. The commands below use the
+full path so they work either way.
+
+### 4. Check it works
+
+```powershell
+.venv\Scripts\python.exe -m unittest discover -s tests
+```
+
+It should end with `OK`.
+
+---
+
+## Running it
+
+Run these from inside the `swim-machine` folder.
+
+**On a video file** (copy your video into the folder first, or give the full path):
+
+```powershell
+.venv\Scripts\python.exe track.py --video my_clip.mp4
+.venv\Scripts\python.exe track.py --video "C:\Users\Hamza\Videos\drill 1.mp4"
+```
+
+**With your webcam:**
+
+```powershell
+.venv\Scripts\python.exe track.py --webcam
+```
+
+A window opens with the live result. Press **Q** (or Esc) to stop. If you have
+more than one camera, try `--webcam 1`.
+
+The first run downloads the pose model (about 6 MB) into a `models` folder. After
+that it works offline.
+
+You will see many lines like `WARNING: ... Sparsity tensors may not yet be fully supported`
+and `INFO: ...` when it starts. These are normal messages from MediaPipe and can be ignored.
+
+When it finishes, open the `output` folder:
+
+```powershell
+explorer output
+```
+
+### Options
+
+| Option | What it does |
+|---|---|
+| `--model lite` / `full` / `heavy` | Pose model. `lite` (default) is fastest; `full` and `heavy` are more accurate but slower. |
+| `--no-preview` | Don't show the window. Faster; good for long videos. |
+| `--no-video` | Only save the CSV, not the annotated video. |
+| `--max-width 960` | Frames wider than this are shrunk first, for speed. Use `640` on a slow laptop, `0` to keep full size. |
+| `--rotate 90` | Rotate frames clockwise by 90, 180 or 270 degrees (for sideways phone videos). |
+| `--out-dir results` | Save results somewhere other than `output`. |
+
+Full list: `.venv\Scripts\python.exe track.py --help`
+
+### Speed on a laptop without a GPU
+
+Everything runs on the CPU. With `--no-preview` the program prints how many
+frames per second it manages; `full` and `heavy` are noticeably slower than `lite`.
+A video doesn't need to run in real time: it just takes longer to finish. If it's slow:
+use `--no-preview`, `--max-width 640`, and keep `--model lite`.
+
+### Tips for filming (dry land)
+
+- Whole body in the frame, camera steady (on a tripod or propped up).
+- Good light, plain background, fitted clothes.
+- Side-on or front-on shots work best; note which one you used.
+
+---
+
+## The CSV columns
+
+| Column | Meaning |
+|---|---|
+| `frame`, `time_s` | Frame number and time in seconds |
+| `pose_detected` | 1 if a person was found in this frame, 0 if not |
+| `left_elbow_deg` ... `right_knee_deg` | Joint angles in degrees (0 to 180; 180 = fully straight) |
+| `shoulder_rotation_deg`, `hip_rotation_deg` | Rotation estimate, degrees (-90 to 90; 0 = square to camera) |
+| `<point>_x`, `<point>_y` | Position in the image, as a fraction of width/height (0 to 1) |
+| `<point>_z` | Relative depth (smaller = closer to the camera) |
+| `<point>_vis` | How sure the model is that this point is visible (0 to 1) |
+| `<point>_wx`, `_wy`, `_wz` | 3D position in metres, with the origin between the hips |
+
+Empty cells mean no person was found in that frame.
+
+---
+
+## Code layout
+
+```
+track.py                   command-line entry point
+stroke_mirror/
+  pose.py                  MediaPipe pose tracking + automatic model download
+  angles.py                angle maths (add new angles to JOINT_ANGLES here)
+  landmarks.py             names of the 33 body points and skeleton lines
+  overlay.py               drawing on frames
+  recording.py             CSV output
+  tracker.py               main loop: read -> track -> measure -> draw -> save
+tests/                     unit tests for the angle maths
+```
+
+Later steps (technique models, comparison and scoring, web app) will build on
+`PoseTracker` and `compute_angles`, and on the CSV files this step produces.
+
+## Roadmap
+
+1. **Tracking and measuring** (this step)
+2. Technique models: reference data for each style, described by the coach
+3. Comparison: line up a swimmer's motion against a chosen model and show differences
+4. App: upload or film a video and get feedback
+5. Pool footage (above and under water)
