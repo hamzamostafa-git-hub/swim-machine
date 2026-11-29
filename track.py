@@ -7,8 +7,13 @@ Examples (run inside the activated venv):
 """
 
 import argparse
+import os
 import sys
 from pathlib import Path
+
+# Must be decided before mediapipe is imported (it happens inside stroke_mirror).
+if "--verbose" in sys.argv:
+    os.environ["STROKE_MIRROR_VERBOSE"] = "1"
 
 from stroke_mirror.pose import MODEL_URLS
 from stroke_mirror.tracker import ROTATIONS, RunOptions, run
@@ -28,6 +33,7 @@ def main(argv=None) -> int:
     p.add_argument("--rotate", type=int, choices=sorted(ROTATIONS), default=0,
                    help="rotate frames clockwise by this many degrees (for sideways phone videos)")
     p.add_argument("--no-preview", action="store_true", help="don't open a preview window (faster)")
+    p.add_argument("--verbose", action="store_true", help="show MediaPipe's internal log messages (for debugging)")
     p.add_argument("--no-video", action="store_true", help="only save the CSV, not the annotated video")
     args = p.parse_args(argv)
 

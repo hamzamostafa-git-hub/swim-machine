@@ -153,8 +153,8 @@ more than one camera, try `--webcam 1`.
 The first run downloads the pose model (about 6 MB) into a `models` folder. After
 that it works offline.
 
-You will see many lines like `WARNING: ... Sparsity tensors may not yet be fully supported`
-and `INFO: ...` when it starts. These are normal messages from MediaPipe and can be ignored.
+MediaPipe's internal start-up messages are hidden so the console stays readable.
+If something goes wrong and you want to see them, add `--verbose`.
 
 When it finishes, open the `output` folder:
 
@@ -172,6 +172,7 @@ explorer output
 | `--max-width 960` | Frames wider than this are shrunk first, for speed. Use `640` on a slow laptop, `0` to keep full size. |
 | `--rotate 90` | Rotate frames clockwise by 90, 180 or 270 degrees (for sideways phone videos). |
 | `--out-dir results` | Save results somewhere other than `output`. |
+| `--verbose` | Show MediaPipe's internal log messages (only useful for debugging). |
 
 Full list: `.venv\Scripts\python.exe track.py --help`
 
