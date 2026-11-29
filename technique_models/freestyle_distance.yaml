@@ -17,30 +17,31 @@ status: draft
 source: coach answers, 2026-11-29
 
 setup:
-  dry_land: {plan: "lying prone on a bench, filmed from the side", status: open}   # coach: "most probably"
+  dry_land: {plan: "lying prone on a bench, filmed from the side", status: open}   # coach: "most probably"; checking if legs are free to kick
+  fallback: underwater filming if legs aren't free on the bench
   underwater: {plan: "film underwater later", status: open}
 
 phases:
-  confirmed: [pull, recovery]          # status: coach ("pull, recovery, not sure yet")
-  candidates: [entry, glide, pull, finish, recovery]   # status: open, built from the other answers
+  confirmed: [pull, recovery]          # status: coach
+  all: [entry, glide, pull, finish, recovery]   # status: coach, "yes for now", may be revised
 
 entry:
   rule: hand enters in front of the shoulder            # status: coach
   measure: sideways distance between wrist and shoulder at the moment of entry
-  max_sideways_offset_m: {value: 0.10, status: PROPOSED}
+  max_sideways_offset_m: {value: 0.10, status: coach}   # approved 2026-11-29, may change later
 
 glide:
   rule: >                                               # status: coach
     glide after entry before the pull, stretching the arm as far as possible
     to "get the water from a far point"
   measure: time the hand stays stretched forward before the pull starts
-  glide_time_s: {min: 0.20, max: 0.60, status: PROPOSED}
+  glide_time_s: {min: 0.20, max: 0.60, status: PROPOSED}   # coach unsure, keep for now
   arm_extension_elbow_deg: {min: 160, status: PROPOSED}
 
 pull:
   rule: elbow bent while pulling (high elbow)          # status: coach
   measure: elbow angle at the middle of the pull
-  elbow_angle_deg: {min: 90, max: 130, status: PROPOSED}
+  elbow_angle_deg: {min: 110, max: 140, status: coach}
 
 finish:
   rule: >                                               # status: coach
@@ -48,7 +49,7 @@ finish:
     arm parallel to the body; then recovery starts
   elbow_angle_deg: {min: 160, status: PROPOSED}
   shoulder_angle_deg:   {max: 20, status: PROPOSED}   # 0 = upper arm along the body
-  wrist_to_hip_distance_m: {max: 0.15, status: PROPOSED}
+  wrist_to_hip_distance_m: {max: 0.05, status: coach}   # coach: "hand within 5 cm"
 
 hand_shape:
   rule: hand open, fingers together                     # status: coach
@@ -56,14 +57,14 @@ hand_shape:
   note: the body tracker only sees 3 points on the hand; needs a separate hand tracker
 
 recovery:
-  rule: high elbow, hand close to the body              # status: coach
+  rule: high elbow pointing to the sky, elbow above the hand, hand close to the body   # status: coach
   elbow_angle_deg: {min: 60, max: 110, status: PROPOSED}
-  elbow_above_wrist: {value: true, status: PROPOSED}
+  elbow_above_wrist: {value: true, status: coach}
 
 body_rotation:
   rule: more rotation than sprint, to stretch the arm in the glide   # status: coach
   measure: peak shoulder rotation away from flat, each side
-  peak_shoulder_rotation_deg: {min: 40, max: 60, status: PROPOSED}
+  peak_shoulder_rotation_deg: {min: 40, max: 60, status: PROPOSED}   # coach unsure, keep for now
 
 kick:
   rule: 4 kicks per arm cycle "for now, will edit"     # status: coach

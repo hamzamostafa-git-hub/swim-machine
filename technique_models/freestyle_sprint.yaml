@@ -17,22 +17,23 @@ status: draft
 source: coach answers, 2026-11-29
 
 setup:
-  dry_land: {plan: "lying prone on a bench, filmed from the side", status: open}   # coach: "most probably"
+  dry_land: {plan: "lying prone on a bench, filmed from the side", status: open}   # coach: "most probably"; checking if legs are free to kick
+  fallback: underwater filming if legs aren't free on the bench
   underwater: {plan: "film underwater later", status: open}
 
 phases:
-  confirmed: [pull, recovery]          # status: coach ("pull, recovery, not sure yet")
-  candidates: [entry, pull, finish, recovery]   # status: open, built from the other answers
+  confirmed: [pull, recovery]          # status: coach
+  all: [entry, pull, finish, recovery]   # status: coach, "yes for now", may be revised
   note: sprint has no glide; the pull starts immediately after entry (coach)
 
 entry:
   rule: hand enters in front of the shoulder            # status: coach
   measure: sideways distance between wrist and shoulder at the moment of entry
-  max_sideways_offset_m: {value: 0.10, status: PROPOSED}
+  max_sideways_offset_m: {value: 0.10, status: coach}   # approved 2026-11-29, may change later
 
 glide:
   rule: none, pull starts immediately after entry       # status: coach
-  max_glide_time_s: {value: 0.10, status: PROPOSED}
+  max_glide_time_s: {value: 0.10, status: PROPOSED}   # coach unsure, keep for now
 
 pull:
   rule: elbow straight, may be very slightly bent       # status: coach
@@ -45,7 +46,7 @@ finish:
     arm parallel to the body; then recovery starts
   elbow_angle_deg: {min: 160, status: PROPOSED}
   shoulder_angle_deg:   {max: 20, status: PROPOSED}   # 0 = upper arm along the body
-  wrist_to_hip_distance_m: {max: 0.15, status: PROPOSED}
+  wrist_to_hip_distance_m: {max: 0.05, status: coach}   # coach: "hand within 5 cm"
 
 hand_shape:
   rule: hand open, fingers together                     # status: coach
@@ -59,11 +60,11 @@ recovery:
 body_rotation:
   rule: less rotation than distance (higher stroke rate, less glide)   # status: coach
   measure: peak shoulder rotation away from flat, each side
-  peak_shoulder_rotation_deg: {min: 30, max: 45, status: PROPOSED}
+  peak_shoulder_rotation_deg: {min: 30, max: 45, status: PROPOSED}   # coach unsure, keep for now
 
 kick:
   rule: as much as you can                              # status: coach
-  kicks_per_cycle: {value: null, status: open}          # "as much as you can"; no number given
+  kicks_per_cycle: {value: null, status: open}          # "as much as you can"; coach: no number yet
   note: needs the legs in the frame
 
 stroke_rate:

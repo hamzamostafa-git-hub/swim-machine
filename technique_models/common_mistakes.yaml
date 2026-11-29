@@ -9,14 +9,20 @@ arm_timing_overlap:
   description: >                                        # status: coach
     an arm pulls before the other arm is finished or while it is in recovery,
     so there is no balance
+  severity: soft_warning                                # status: coach
+  note: >
+    not a hard rule; it's how coaches cue against "arm dropping" (the front arm
+    sinking/pulling early instead of holding while the other arm recovers)
   measure: compare when each arm's pull starts with the other arm's phase
-  detection: {value: "pull starts while other arm is still in pull or recovery", status: open}
-  note: exact meaning to be confirmed with the coach (see questions)
+  detection: {value: "pull starts while other arm is still in pull or recovery", status: PROPOSED}
 
 head_position:
   description: wrong head position                     # status: coach
-  measure: head angle relative to the spine line
-  allowed_head_tilt_deg: {value: null, status: open}  # what "right" looks like is not defined yet
+  correct: >                                            # status: coach (reference photo)
+    head in line with the body, face down, eyes looking at the pool floor,
+    neck neutral (no lifting or tucking)
+  measure: angle between the ear-to-nose line and the spine line (side view)
+  allowed_head_tilt_deg: {value: null, status: open}  # no number given yet
 
 head_movement:
   description: too much movement of the head           # status: coach
@@ -35,5 +41,5 @@ crossover:
     the pulling arm crosses the body line (right arm goes to the left side),
     which costs balance and makes the pull less efficient
   measure: how far the wrist goes past the body's centre line during the pull
-  max_past_midline_m: {value: 0.0, status: PROPOSED}   # any crossing counts
-  tolerance_m: {value: 0.03, status: PROPOSED}         # allowance for tracking noise
+  max_past_midline_m: {value: 0.0, status: coach}      # any crossing counts
+  tolerance_m: {value: 0.03, status: coach}            # allowance for tracking noise

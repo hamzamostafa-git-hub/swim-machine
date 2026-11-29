@@ -10,7 +10,7 @@ yet.** The models stay drafts until the coach approves every number.
 
 Each value carries a status:
 
-- **coach**: the coach's own description or number. Approved.
+- **coach**: the coach's own description or number. Approved (some may still change).
 - **PROPOSED**: a number Claude suggested so the rule can be measured. Not approved.
 - **open**: a question with no answer yet.
 
@@ -23,32 +23,54 @@ Each value carries a status:
 | Elbow in the pull | Straight, may be very slightly bent | Bent |
 | Finish | Hand beside the body, elbow straight, arm parallel to the body | Same |
 | Hand | Open, fingers together | Same |
-| Recovery | Straight or slightly bent arm | High elbow, hand close to the body |
+| Recovery | Straight or slightly bent arm | High elbow pointing to the sky, elbow above the hand |
 | Body rotation | Less (high stroke rate, little glide) | More (to stretch in the glide) |
 | Kick | As much as you can | 4 kicks per arm cycle (for now) |
 | Stroke rate | Not decided | Not decided |
+| Head | In line with the body, face down, eyes to the floor | Same |
 
 **Common mistakes (both styles):** one arm starts pulling before the other has
 finished or while it is in recovery (no balance); wrong head position or too
 much head movement; kicking less while breathing; crossover (the pulling arm
 crosses the body's centre line).
 
-## Proposed numbers (waiting for approval)
+## Approved numbers (coach, 2026-11-29)
 
 | Rule | Sprint | Distance |
 |---|---|---|
-| Entry: wrist sideways from shoulder | at most 0.10 m | at most 0.10 m |
-| Glide time before the pull | under 0.1 s | 0.2 to 0.6 s, elbow at least 160° |
-| Elbow angle in the pull (180° = straight) | 160° to 180° | 90° to 130° at mid-pull |
+| Elbow angle at mid-pull (180° = straight) | | 110° to 140° |
+| Finish: wrist to hip | at most 5 cm | at most 5 cm |
+| Recovery | | elbow above the hand, pointing to the sky |
+| Entry: wrist sideways from shoulder | at most 10 cm (may change) | at most 10 cm (may change) |
+| Crossover | wrist must not pass the centre line (3 cm allowed for tracking noise) | same |
+| Phases | entry, pull, finish, recovery (for now) | entry, glide, pull, finish, recovery (for now) |
+
+**Correct head position:** in line with the body, face down, eyes on the pool
+floor, neck neutral. No angle tolerance given yet.
+
+**Arm timing** (one arm pulling before the other has finished) is a *soft
+warning*, not a hard rule. It's the coaching cue against arm dropping.
+
+## Still PROPOSED (not approved, kept for now)
+
+| Rule | Sprint | Distance |
+|---|---|---|
+| Elbow angle in the pull | 160° to 180° | |
+| Glide time before the pull (coach unsure) | under 0.1 s | 0.2 to 0.6 s, elbow at least 160° |
 | Finish: elbow | at least 160° | at least 160° |
 | Finish: upper arm from body (0° = along the body) | at most 20° | at most 20° |
-| Finish: wrist to hip | at most 0.15 m | at most 0.15 m |
-| Recovery elbow angle | 150° to 180° | 60° to 110°, elbow above wrist |
-| Peak shoulder rotation from flat | 30° to 45° | 40° to 60° |
-| Head movement (outside breaths) | at most 0.05 m | at most 0.05 m |
+| Recovery elbow angle | 150° to 180° | 60° to 110° |
+| Peak shoulder rotation from flat (coach unsure) | 30° to 45° | 40° to 60° |
+| Head movement (outside breaths) | at most 5 cm | at most 5 cm |
 | Breath detected when head turns | over 45° | over 45° |
 | Kick drop while breathing | at most 25% fewer kicks | at most 25% fewer kicks |
-| Crossover | wrist must not pass the centre line (0.03 m allowed for tracking noise) | same |
+| Arm timing detection | pull starts while the other arm is still in pull or recovery | same |
+
+## Still open
+
+- Sprint kick count (no number yet), stroke rate, most important mistake.
+- Head tilt tolerance.
+- Whether the legs are free to kick on the bench; if not, filming underwater instead.
 
 ## Not measurable yet
 
