@@ -1,0 +1,39 @@
+# Common freestyle mistakes (both sprint and distance).
+#
+# STATUS: DRAFT. Not used by any code yet.
+# Descriptions are the coach's (status: coach). Thresholds that turn them into
+# something the app can detect are suggestions (status: PROPOSED).
+# The coach has not yet chosen the single most important mistake (question 12: open).
+
+arm_timing_overlap:
+  description: >                                        # status: coach
+    an arm pulls before the other arm is finished or while it is in recovery,
+    so there is no balance
+  measure: compare when each arm's pull starts with the other arm's phase
+  detection: {value: "pull starts while other arm is still in pull or recovery", status: open}
+  note: exact meaning to be confirmed with the coach (see questions)
+
+head_position:
+  description: wrong head position                     # status: coach
+  measure: head angle relative to the spine line
+  allowed_head_tilt_deg: {value: null, status: open}  # what "right" looks like is not defined yet
+
+head_movement:
+  description: too much movement of the head           # status: coach
+  measure: how far the nose moves relative to the shoulders during a cycle (breaths excluded)
+  max_head_movement_m: {value: 0.05, status: PROPOSED}
+
+kick_drops_when_breathing:
+  description: less kicking when taking a breath       # status: coach
+  measure: kick count in breathing cycles vs non-breathing cycles
+  breath_detected_head_turn_deg: {value: 45, status: PROPOSED}
+  max_kick_drop_percent: {value: 25, status: PROPOSED}
+  note: needs the legs in the frame
+
+crossover:
+  description: >                                        # status: coach
+    the pulling arm crosses the body line (right arm goes to the left side),
+    which costs balance and makes the pull less efficient
+  measure: how far the wrist goes past the body's centre line during the pull
+  max_past_midline_m: {value: 0.0, status: PROPOSED}   # any crossing counts
+  tolerance_m: {value: 0.03, status: PROPOSED}         # allowance for tracking noise

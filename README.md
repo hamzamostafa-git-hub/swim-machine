@@ -208,6 +208,13 @@ Empty cells mean no person was found in that frame.
 
 ---
 
+## Technique models (draft)
+
+The coach's description of sprint and distance freestyle is in
+[`technique_models/`](technique_models/README.md). These are drafts: the code
+doesn't use them yet, and every suggested number is marked PROPOSED until the
+coach approves it.
+
 ## Code layout
 
 ```
@@ -220,6 +227,7 @@ stroke_mirror/
   recording.py             CSV output
   tracker.py               main loop: read -> track -> measure -> draw -> save
 tests/                     unit tests for the angle maths
+technique_models/          DRAFT sprint/distance freestyle models (not used by code yet)
 ```
 
 Later steps (technique models, comparison and scoring, web app) will build on
