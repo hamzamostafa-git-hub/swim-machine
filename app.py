@@ -145,6 +145,8 @@ sc = score(a)
 fb = coach_feedback(a)
 
 st.markdown(f"#### {sess.profile.get('name') or 'Swimmer'} · {sess.style} · {sess.created}")
+if sess.warnings:
+    st.warning(f"⚠️ Swimmer found in only {sess.found_pct:.0f}% of frames. See the Overview tab.")
 d1, d2, _ = st.columns([1, 1, 3])
 with open(pdf, "rb") as fh:
     d1.download_button("⬇ PDF lab report", fh, file_name=f"stroke_mirror_{sess.created[:10]}.pdf",
@@ -156,6 +158,8 @@ tabs = st.tabs(["Overview", "Video", "Timing", "Angles", "Hand path", "Strokes",
 
 # ---------------- overview
 with tabs[0]:
+    if sess.warnings:
+        st.error("**This video could not be analysed well.**\n\n" + "\n\n".join(sess.warnings))
     k = st.columns(6)
     k[0].metric("Technique score", f"{sc['pct']:.0f}%" if sc["pct"] is not None else "–",
                 help="Share of approved checks passed. Only rules the coach approved count.")
@@ -164,10 +168,11 @@ with tabs[0]:
     k[3].metric("Cycle time", fmt(m.get("cycle_s"), 2, " s"), help=f"± {fmt(m.get('cycle_sd_s'), 2)} s")
     k[4].metric("Consistency", fmt(m.get("consistency_cv_pct"), 1, "%"),
                 help="How much the cycle time varies between strokes. Lower = steadier.")
-    k[5].metric("Tracking confidence", f"{a.mean_visibility:.0%}",
-                help=f"Strokes below {STROKE_MIN_CONFIDENCE:.0%} are shown but not judged.")
+    k[5].metric("Swimmer found", f"{sess.found_pct:.0f}%",
+                help=f"Share of frames where the swimmer was found. Arm clearly tracked in {sess.arm_tracked_pct:.0f}% of frames. "
+                     f"Strokes below {STROKE_MIN_CONFIDENCE:.0%} confidence are shown but not judged.")
 
-    if sc["pct"] is None:
+    if sc["pct"] is None and a.cycles:
         st.info("No approved rule for this style can be measured from a side view yet, so nothing is judged. "
                 "Everything below is information.")
     left, right = st.columns([3, 2])

@@ -16,7 +16,7 @@ import math
 import sys
 from pathlib import Path
 
-from stroke_mirror.feedback import STYLES, check_cycle, load_model, not_checked, summarise
+from stroke_mirror.feedback import check_cycle, load_model, not_checked, summarise
 from stroke_mirror.phases import detect, load_arm, pick_near_side, write_outputs
 from stroke_mirror.render import render
 

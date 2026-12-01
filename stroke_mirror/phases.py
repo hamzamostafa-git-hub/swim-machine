@@ -29,6 +29,8 @@ from pathlib import Path
 import numpy as np
 
 # --- detection settings (tunable; not technique values) ---
+MAX_UNTRACKED_GAP = 6    # frames: shorter tracking gaps are bridged, longer ones break the stroke
+MIN_TRACKED_SHARE = 0.8  # a stroke needs the arm tracked in at least this share of its frames
 SMOOTH_FRAMES = 5        # moving-average window to remove tracking jitter
 MIN_SWING = 0.5          # a stroke must move the hand at least this far (torso lengths)
 HOLD_BAND = 0.10         # how close to a peak/trough counts as "holding" there (torso lengths)
@@ -184,11 +186,23 @@ class Cycle:
 def detect(arm: ArmSignals, min_visibility: float = 0.5):
     """Return (per-frame phase labels, list of complete cycles)."""
     f = arm.forward.copy()
-    f[arm.visibility < min_visibility] = np.nan
+    f[~(arm.visibility >= min_visibility)] = np.nan
+    # Frames where the arm is actually tracked (short gaps bridged). Phases are
+    # never reported for frames outside this, so nothing is invented where the
+    # tracker lost the swimmer.
+    tracked = ~np.isnan(f)
+    gap_start = None
+    for i in range(len(f) + 1):
+        if i < len(f) and not tracked[i]:
+            gap_start = i if gap_start is None else gap_start
+        elif gap_start is not None:
+            if 0 < gap_start and i < len(f) and i - gap_start <= MAX_UNTRACKED_GAP:
+                tracked[gap_start:i] = True
+            gap_start = None
     raw = _interp_nan(f)
     f = _smooth(raw, SMOOTH_FRAMES)
     labels = np.array([""] * len(f), dtype=object)
-    if np.isnan(f).all():
+    if np.isnan(f).all() or tracked.sum() < 2:
         return labels, []
 
     pts = _turning_points(f, MIN_SWING)
@@ -214,19 +228,22 @@ def detect(arm: ArmSignals, min_visibility: float = 0.5):
                 else:
                     labels[i] = "recovery"
 
+    labels[~tracked] = ""
+
     t = arm.t
     dt = float(np.median(np.diff(t))) if len(t) > 1 else 0.0
     cycles: list[Cycle] = []
     peaks = [i for i, k in pts if k == "peak"]
     for p0, p1 in zip(peaks, peaks[1:]):
         seg = slice(p0, p1)
-        lab = labels[seg]
         # entry = first frame of the entry/glide block around p0
         e = p0
         while e > 0 and labels[e - 1] == "entry_glide":
             e -= 1
-        if e == 0:
+        if e == 0 or not tracked[p0]:
             continue  # the entry may have started before the video did; incomplete stroke
+        if tracked[p0:p1].mean() < MIN_TRACKED_SHARE:
+            continue  # the tracker lost the arm for part of this stroke
         e_next = p1
         while e_next > 0 and labels[e_next - 1] == "entry_glide":
             e_next -= 1

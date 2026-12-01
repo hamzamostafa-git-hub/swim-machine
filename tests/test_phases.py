@@ -37,5 +37,21 @@ class PhaseTests(unittest.TestCase):
         self.assertEqual(set(labels) - {""}, {"entry_glide", "pull", "finish", "recovery"})
 
 
+    def test_no_phases_where_tracking_lost(self):
+        arm = fake_arm()
+        arm.visibility[60:150] = 0.0      # tracker lost the swimmer for 3 s
+        labels, cycles = detect(arm)
+        self.assertTrue(all(l == "" for l in labels[60:150]))
+        for c in cycles:
+            self.assertFalse(c.entry_t < 150 / 30 and c.end_t > 60 / 30)
+
+    def test_nothing_tracked_means_no_phases(self):
+        arm = fake_arm()
+        arm.visibility[:] = 0.0
+        labels, cycles = detect(arm)
+        self.assertEqual(cycles, [])
+        self.assertTrue(all(l == "" for l in labels))
+
+
 if __name__ == "__main__":
     unittest.main()

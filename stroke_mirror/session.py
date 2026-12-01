@@ -10,7 +10,7 @@ from __future__ import annotations
 import json
 import math
 import time
-from dataclasses import asdict, dataclass, field
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable
 
@@ -67,6 +67,9 @@ class Session:
     not_checked: list[tuple[str, str]] = field(default_factory=list)
     model: dict = field(default_factory=dict)
     track: Track | None = None
+    found_pct: float = 0.0          # frames where a person was found
+    arm_tracked_pct: float = 0.0    # frames where the analysed arm was clearly tracked
+    warnings: list[str] = field(default_factory=list)
 
     @property
     def near(self) -> ArmAnalysis:
@@ -220,6 +223,30 @@ def grab_keyframes(video: Path, a: ArmAnalysis, track: Track, out_dir: Path,
     return out
 
 
+# ---------------------------------------------------------------- video check
+
+POOR_FOUND_PCT = 60.0   # tracking settings, not swimming values
+POOR_ARM_PCT = 50.0
+
+
+def video_warnings(found_pct: float, arm_pct: float, strokes: int) -> list[str]:
+    """Plain-language warnings when a video can't be analysed well."""
+    out = []
+    if found_pct < POOR_FOUND_PCT or arm_pct < POOR_ARM_PCT:
+        out.append(
+            f"The tracker found the swimmer in only {found_pct:.0f}% of the frames, and saw the arm "
+            f"clearly in {arm_pct:.0f}%. The results below are incomplete or empty.")
+        out.append(
+            "This usually happens when the swimmer is small in the frame, mostly under the water surface "
+            "seen from above, hidden by splash, or the camera pans. The body tracker is trained on people "
+            "on land, so it needs a clear view of the whole body: a dry-land bench video, or an underwater "
+            "side view with the camera still and close enough that the swimmer fills most of the frame.")
+    elif strokes == 0:
+        out.append("No complete strokes were found. Check that the video is a side view with the whole arm "
+                   "visible for at least two strokes.")
+    return out
+
+
 # ---------------------------------------------------------------- main entry
 
 def analyse(video: Path, run_dir: Path, style: str, profile: dict, tracking: str = "heavy",
@@ -285,12 +312,16 @@ def analyse(video: Path, run_dir: Path, style: str, profile: dict, tracking: str
     fps = cap.get(cv2.CAP_PROP_FPS) or 30.0
     cap.release()
 
+    found = 100.0 * float(np.mean(raw_track.detected)) if len(raw_track.t) else 0.0
+    arm_ok = 100.0 * float(np.mean(a.confidence >= 0.5)) if len(a.confidence) else 0.0
+    warnings = video_warnings(found, arm_ok, len(a.cycles))
+
     s = Session(
         run_dir=run_dir, created=time.strftime("%Y-%m-%d %H:%M"), style=style, tracking=tracking,
         profile=dict(profile), video_name=video.name, fps=fps,
         duration_s=float(a.arm.t[-1]) if len(a.arm.t) else 0.0, near_side=near, arms=arms,
         video_raw=raw, video_web=web, keyframes=keys, not_checked=not_checked(model), model=model,
-        track=track,
+        track=track, found_pct=found, arm_tracked_pct=arm_ok, warnings=warnings,
     )
     report("Done", 1.0)
     return s

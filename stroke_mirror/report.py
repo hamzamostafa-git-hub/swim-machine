@@ -136,11 +136,20 @@ def build_pdf(session, charts: dict[str, Path], path: Path) -> Path:
         ("Video", session.video_name), ("Length", f"{session.duration_s:.1f} s"),
         ("Model", session.style), ("Tracking", f"{session.tracking} model, smoothed"),
         ("Arm analysed", f"{session.near_side} (nearest the camera), confidence {a.mean_visibility:.0%}"),
+        ("Swimmer found", f"{session.found_pct:.0f}% of frames"),
     ], half)
     t = Table([[swimmer, "", sess]], colWidths=[half, 6 * mm, half])
     t.setStyle(TableStyle([("VALIGN", (0, 0), (-1, -1), "TOP"), ("LEFTPADDING", (0, 0), (-1, -1), 0),
                            ("RIGHTPADDING", (0, 0), (-1, -1), 0)]))
     story += [Spacer(1, 4 * mm), t, Spacer(1, 5 * mm)]
+    if session.warnings:
+        wt = Table([[Paragraph("<b>This video could not be analysed well</b><br/>" +
+                               "<br/>".join(session.warnings), BODY)]], colWidths=[CONTENT_W])
+        wt.setStyle(TableStyle([("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#FDF3E1")),
+                                ("BOX", (0, 0), (-1, -1), 1, colors.HexColor("#E08A1F")),
+                                ("LEFTPADDING", (0, 0), (-1, -1), 8), ("TOPPADDING", (0, 0), (-1, -1), 6),
+                                ("BOTTOMPADDING", (0, 0), (-1, -1), 6)]))
+        story += [wt, Spacer(1, 5 * mm)]
 
     if sc["pct"] is not None:
         score_txt = f"{sc['pct']:.0f}%"
